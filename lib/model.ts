@@ -545,3 +545,50 @@ export function boardIssue(board: BoardRow[], snapshot: Snapshot): string | null
 export function dataScript(radar: RadarData): string {
   return `window.RADAR=${JSON.stringify(radar)};\n`;
 }
+
+/** Explain one board row in a single plain sentence, naming the inputs behind its value. */
+export function explainImpliedValue(row: BoardRow): string {
+  const tvl = Math.round(row.tvl_usd).toLocaleString('en-US');
+  const value = Math.round(row.implied_value_usd).toLocaleString('en-US');
+  const growth = row.change_7d === null
+    ? 'unreported 7-day growth'
+    : `7-day TVL change of ${row.change_7d}%`;
+  const age = row.age_days === null
+    ? 'an unknown listing age'
+    : `${row.age_days} days since listing`;
+  const chains = row.chains.length === 1 ? 'one chain' : `${row.chains.length} chains`;
+  return `${row.name} holds $${tvl} of TVL across ${chains}, with ${growth} and ${age}, so the radar-2 model implies $${value} of value at rank ${row.rank}.`;
+}
+
+/** Check one board row against the gate's shape and list every problem found, if any. */
+export function validateBoardRow(row: BoardRow): string[] {
+  const issues: string[] = [];
+  if (!Number.isInteger(row.rank) || row.rank < 1) issues.push('rank must be a positive integer');
+  if (row.slug.length === 0) issues.push('slug must not be empty');
+  if (row.name.length === 0) issues.push('name must not be empty');
+  if (!(row.tvl_usd > 0)) issues.push('tvl_usd must be positive');
+  if (!(row.implied_value_usd > 0)) issues.push('implied_value_usd must be positive');
+  if (row.token_status !== 'pre-token') issues.push('token_status must be pre-token');
+  if (row.farm_steps.length < 3 || row.farm_steps.length > 12) {
+    issues.push('farm_steps must hold 3 to 12 steps');
+  }
+  row.farm_steps.forEach(function (step, index) {
+    if (step.length < 20 || step.length > 600) {
+      issues.push(`farm step ${index + 1} must be 20 to 600 characters`);
+    }
+  });
+  if (row.model.base_multiple <= 0) issues.push('base_multiple must be positive');
+  if (row.model.growth_multiplier <= 0) issues.push('growth_multiplier must be positive');
+  if (row.model.maturity_multiplier <= 0) issues.push('maturity_multiplier must be positive');
+  if (row.model.breadth_multiplier <= 0) issues.push('breadth_multiplier must be positive');
+  return issues;
+}
+
+/** Summarize a row's farm plan: how many steps it holds and how the first one starts. */
+export function summarizeFarmPlan(row: BoardRow): string {
+  const count = row.farm_steps.length;
+  if (count === 0) return `${row.name} has no farm steps yet.`;
+  const first = row.farm_steps[0];
+  const preview = first.length > 80 ? first.slice(0, 77) + '...' : first;
+  return `${row.name} farms in ${count} step${count === 1 ? '' : 's'}, starting with: ${preview}`;
+}
