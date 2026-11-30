@@ -422,3 +422,59 @@
     if (e.key === 'Escape' && dialog.open) dialog.close();
   });
 })();
+
+/* Keyboard shortcuts overlay: press ? anywhere on the page to open it, Esc to close it. */
+(function () {
+  var overlay = document.createElement('div');
+  overlay.className = 'rk-keys';
+  overlay.setAttribute('role', 'dialog');
+  overlay.setAttribute('aria-label', 'Keyboard shortcuts');
+  overlay.hidden = true;
+
+  var card = document.createElement('div');
+  card.className = 'rk-keys-card';
+
+  var title = document.createElement('h2');
+  title.className = 'rk-keys-title';
+  title.textContent = 'Keyboard shortcuts';
+
+  var list = document.createElement('dl');
+  list.className = 'rk-keys-list';
+
+  var entries = [
+    ['?', 'Open or close this shortcuts panel'],
+    ['Esc', 'Close this panel or any open dialog']
+  ];
+  entries.forEach(function (entry) {
+    var key = document.createElement('dt');
+    key.className = 'rk-keys-key';
+    key.textContent = entry[0];
+    var desc = document.createElement('dd');
+    desc.className = 'rk-keys-desc';
+    desc.textContent = entry[1];
+    list.appendChild(key);
+    list.appendChild(desc);
+  });
+
+  var close = document.createElement('button');
+  close.className = 'rk-keys-close';
+  close.type = 'button';
+  close.textContent = 'Close';
+  close.addEventListener('click', function () { overlay.hidden = true; });
+
+  card.appendChild(title);
+  card.appendChild(list);
+  card.appendChild(close);
+  overlay.appendChild(card);
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.hidden = true;
+  });
+  document.body.appendChild(overlay);
+
+  window.addEventListener('keydown', function (e) {
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '?') overlay.hidden = !overlay.hidden;
+    else if (e.key === 'Escape' && !overlay.hidden) overlay.hidden = true;
+  });
+})();

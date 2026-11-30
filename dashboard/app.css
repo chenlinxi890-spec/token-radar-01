@@ -116,3 +116,52 @@ tbody tr[data-selected="true"] { background: var(--panel2); box-shadow: inset 3p
   .equation { grid-template-columns: 1fr; }
   .count { margin-left: 0; }
 }
+
+/* Keyboard shortcuts overlay, opened with ? and closed with Esc. */
+.rk-keys[hidden] {
+  display: none;
+}
+.rk-keys {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(2, 6, 18, 0.72);
+  z-index: 60;
+}
+.rk-keys-card {
+  width: min(420px, 92vw);
+  border-radius: 12px;
+  padding: 20px 22px;
+  background: #0d1526;
+  color: #e8eefc;
+  border: 1px solid #26395e;
+}
+.rk-keys-title {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+.rk-keys-list {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  margin: 0 0 16px;
+}
+.rk-keys-key {
+  font-family: ui-monospace, monospace;
+  border: 1px solid #3a4f78;
+  border-radius: 5px;
+  padding: 1px 7px;
+}
+.rk-keys-desc {
+  margin: 0;
+}
+.rk-keys-close {
+  border: 1px solid #3a4f78;
+  border-radius: 6px;
+  padding: 6px 14px;
+  background: #16223c;
+  color: #e8eefc;
+  cursor: pointer;
+}
